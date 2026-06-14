@@ -8,7 +8,9 @@ public class Main {
             Scanner sc = new Scanner(System.in);
             String cmd = sc.nextLine();
             if(cmd.equals("exit"))break;
-            System.out.println(cmd + ": command not found");
+            else if(cmd.startsWith("echo")) {
+                System.out.println(cmd.substring(5));
+            }else System.out.println(cmd + ": command not found");
         }
     }
 }
