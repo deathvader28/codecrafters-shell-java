@@ -27,7 +27,7 @@ public class Main {
                    boolean found=false;
                    for(String dir:dirs) {
                        Path candidate= Paths.get(dir,target);
-                       if(!Files.exists(candidate)&&Files.isExecutable(candidate)) {
+                       if(Files.exists(candidate)&&Files.isExecutable(candidate)) {
                            System.out.println(target+" is "+ candidate);
                            found=true;
                            break;
