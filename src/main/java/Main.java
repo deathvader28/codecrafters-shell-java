@@ -21,7 +21,7 @@ public class Main {
             System.out.print("$ ");
             String cmd = sc.nextLine();
 
-            if (cmd.equals("exit 0")) {
+            if (cmd.startsWith("exit")) {
                 break;
             }
 
