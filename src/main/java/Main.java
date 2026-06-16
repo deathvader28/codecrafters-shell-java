@@ -12,7 +12,8 @@ public class Main {
         Set<String> builtins = Set.of(
                 "echo",
                 "exit",
-                "type"
+                "type",
+                "pwd"
         );
 
         Scanner sc = new Scanner(System.in);
@@ -54,6 +55,8 @@ public class Main {
                         System.out.println(target + ": not found");
                     }
                 }
+            }else if(cmd.startsWith("pwd ")) {
+                System.out.println(System.getProperty("user.dir"));
             }
 
             else {
