@@ -36,7 +36,26 @@ public class Main {
                    if(!found) System.out.println(target+": not found");
                 }
             }
-            else System.out.println(cmd + ": command not found");
+            else{
+                String[] parts=cmd.split(" ");
+                String path=System.getenv("PATH");
+                String[]dirs=path.split(":");
+                Path executable =null;
+                for(String dir:dirs){
+                    Path candidate= Paths.get(dir,path);
+                    if(Files.exists(candidate)&&Files.isExecutable(candidate)) {
+                        executable=candidate;
+                        break;
+                    }
+                }
+                if(executable==null) {
+                    System.out.println(parts[0]+" command not found");
+                }
+                ProcessBuilder pb=new ProcessBuilder(parts);
+                Process process=pb.start();
+                process.getInputStream().transferTo(System.out);
+                process.waitFor();
+            }
         }
     }
 }
