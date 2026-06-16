@@ -78,15 +78,11 @@ public class Main {
                     continue;
                 }
 
-                List<String> command = new ArrayList<>();
+                ProcessBuilder pb = new ProcessBuilder(parts);
 
-                command.add(executable.toString());
+                // Run from the directory containing the executable
+                pb.directory(executable.getParent().toFile());
 
-                for (int i = 1; i < parts.length; i++) {
-                    command.add(parts[i]);
-                }
-
-                ProcessBuilder pb = new ProcessBuilder(command);
                 Process process = pb.start();
 
                 process.getInputStream().transferTo(System.out);
