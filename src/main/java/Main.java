@@ -26,11 +26,11 @@ public class Main {
                 break;
             }
 
-            else if (cmd.startsWith("echo ")) {
+            else if (cmd.startsWith("echo")) {
                 System.out.println(cmd.substring(5));
             }
 
-            else if (cmd.startsWith("type ")) {
+            else if (cmd.startsWith("type")) {
                 String target = cmd.substring(5);
 
                 if (builtins.contains(target)) {
@@ -55,7 +55,7 @@ public class Main {
                         System.out.println(target + ": not found");
                     }
                 }
-            }else if(cmd.startsWith("pwd ")) {
+            }else if(cmd.startsWith("pwd")) {
                 System.out.println(System.getProperty("user.dir"));
             }
 
