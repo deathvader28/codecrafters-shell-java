@@ -1,6 +1,8 @@
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 import java.util.Set;
 
@@ -76,9 +78,15 @@ public class Main {
                     continue;
                 }
 
-                parts[0] = executable.toString();
+                List<String> command = new ArrayList<>();
 
-                ProcessBuilder pb = new ProcessBuilder(parts);
+                command.add(executable.toString());
+
+                for (int i = 1; i < parts.length; i++) {
+                    command.add(parts[i]);
+                }
+
+                ProcessBuilder pb = new ProcessBuilder(command);
                 Process process = pb.start();
 
                 process.getInputStream().transferTo(System.out);
