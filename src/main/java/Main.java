@@ -6,53 +6,81 @@ import java.util.Set;
 
 public class Main {
     public static void main(String[] args) throws Exception {
-        // TODO: Uncomment the code below to pass the first stage
-        Set<String> builtins=Set.of(
-                "echo","exit","type"
+
+        Set<String> builtins = Set.of(
+                "echo",
+                "exit",
+                "type"
         );
+
         Scanner sc = new Scanner(System.in);
-        while(true) {
+
+        while (true) {
             System.out.print("$ ");
             String cmd = sc.nextLine();
-            if(cmd.equals("exit"))break;
-            else if(cmd.startsWith("echo")) {
+
+            if (cmd.equals("exit 0")) {
+                break;
+            }
+
+            else if (cmd.startsWith("echo ")) {
                 System.out.println(cmd.substring(5));
-            }else if(cmd.startsWith("type")) {
-                String target=cmd.substring(5);
-                if(builtins.contains(target)) {
-                    System.out.println(target+" is a shell builtin");
-                }else{
-                   String path=System.getenv("PATH");
-                   String[]dirs=path.split(":");
-                   boolean found=false;
-                   for(String dir:dirs) {
-                       Path candidate= Paths.get(dir,target);
-                       if(Files.exists(candidate)&&Files.isExecutable(candidate)) {
-                           System.out.println(target+" is "+ candidate);
-                           found=true;
-                           break;
-                       }
-                   }
-                   if(!found) System.out.println(target+": not found");
+            }
+
+            else if (cmd.startsWith("type ")) {
+                String target = cmd.substring(5);
+
+                if (builtins.contains(target)) {
+                    System.out.println(target + " is a shell builtin");
+                } else {
+                    String path = System.getenv("PATH");
+                    String[] dirs = path.split(":");
+
+                    boolean found = false;
+
+                    for (String dir : dirs) {
+                        Path candidate = Paths.get(dir, target);
+
+                        if (Files.exists(candidate) && Files.isExecutable(candidate)) {
+                            System.out.println(target + " is " + candidate);
+                            found = true;
+                            break;
+                        }
+                    }
+
+                    if (!found) {
+                        System.out.println(target + ": not found");
+                    }
                 }
             }
-            else{
-                String[] parts=cmd.split(" ");
-                String path=System.getenv("PATH");
-                String[]dirs=path.split(":");
-                Path executable =null;
-                for(String dir:dirs){
-                    Path candidate= Paths.get(dir,path);
-                    if(Files.exists(candidate)&&Files.isExecutable(candidate)) {
-                        executable=candidate;
+
+            else {
+                String[] parts = cmd.split(" ");
+
+                String path = System.getenv("PATH");
+                String[] dirs = path.split(":");
+
+                Path executable = null;
+
+                for (String dir : dirs) {
+                    Path candidate = Paths.get(dir, parts[0]);
+
+                    if (Files.exists(candidate) && Files.isExecutable(candidate)) {
+                        executable = candidate;
                         break;
                     }
                 }
-                if(executable==null) {
-                    System.out.println(parts[0]+" command not found");
+
+                if (executable == null) {
+                    System.out.println(parts[0] + ": command not found");
+                    continue;
                 }
-                ProcessBuilder pb=new ProcessBuilder(parts);
-                Process process=pb.start();
+
+                parts[0] = executable.toString();
+
+                ProcessBuilder pb = new ProcessBuilder(parts);
+                Process process = pb.start();
+
                 process.getInputStream().transferTo(System.out);
                 process.waitFor();
             }
