@@ -22,8 +22,11 @@ public class Main {
             System.out.print("$ ");
             String cmd = sc.nextLine();
 
-            if (cmd.equals("exit 0")) {
-                break;
+            if (cmd.startsWith("exit")) {
+                String[] parts = cmd.trim().split("\\s+");
+                if (parts.length > 1 && parts[0].equals("exit") && parts[1].equals("0")) {
+                    break;
+                }
             }
 
             else if (cmd.startsWith("echo ")) {
