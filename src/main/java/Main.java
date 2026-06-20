@@ -22,7 +22,7 @@ public class Main {
             System.out.print("$ ");
             String cmd = sc.nextLine();
 
-            if (cmd.trim().equals("exit 0")) {
+            if (cmd.trim().equals("exit") || cmd.trim().equals("exit 0")) {
                 break;
             }
 
