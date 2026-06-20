@@ -137,8 +137,16 @@ public class Main {
             else if (cmd.startsWith("echo ")) {
                 String[] echoArgs = parseArguments(cmd);
 
-                StringBuilder out = new StringBuilder();
+                int echoEnd = echoArgs.length;
                 for (int i = 1; i < echoArgs.length; i++) {
+                    if (echoArgs[i].equals(">") || echoArgs[i].equals("1>")) {
+                        echoEnd = i;
+                        break;
+                    }
+                }
+
+                StringBuilder out = new StringBuilder();
+                for (int i = 1; i < echoEnd; i++) {
                     if (i > 1)
                         out.append(" ");
                     out.append(echoArgs[i]);
