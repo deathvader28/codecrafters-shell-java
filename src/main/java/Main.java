@@ -37,9 +37,21 @@ public class Main {
         StringBuilder current = new StringBuilder();
         boolean inSingleQuotes = false;
         boolean inDoubleQuotes = false;
+        boolean escaping = false;
 
         for (int i = 0; i < command.length(); i++) {
             char c = command.charAt(i);
+
+            if (escaping) {
+                current.append(c);
+                escaping = false;
+                continue;
+            }
+
+            if (c == '\\' && !inSingleQuotes && !inDoubleQuotes) {
+                escaping = true;
+                continue;
+            }
 
             if (c == '\'' && !inDoubleQuotes) {
                 inSingleQuotes = !inSingleQuotes;
