@@ -1,8 +1,6 @@
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Scanner;
 import java.util.Set;
 
@@ -13,24 +11,26 @@ public class Main {
                 "echo",
                 "exit",
                 "type",
-                "pwd"
-        );
+                "pwd",
+                "cd");
 
         Scanner sc = new Scanner(System.in);
+
+        Path currentDirectory = Paths.get(System.getProperty("user.dir"));
 
         while (true) {
             System.out.print("$ ");
             String cmd = sc.nextLine();
 
-            if (cmd.startsWith("exit")) {
+            if (cmd.equals("exit 0")) {
                 break;
             }
 
-            else if (cmd.startsWith("echo")) {
+            else if (cmd.startsWith("echo ")) {
                 System.out.println(cmd.substring(5));
             }
 
-            else if (cmd.startsWith("type")) {
+            else if (cmd.startsWith("type ")) {
                 String target = cmd.substring(5);
 
                 if (builtins.contains(target)) {
@@ -55,8 +55,22 @@ public class Main {
                         System.out.println(target + ": not found");
                     }
                 }
-            }else if(cmd.startsWith("pwd")) {
-                System.out.println(System.getProperty("user.dir"));
+            }
+
+            else if (cmd.equals("pwd")) {
+                System.out.println(currentDirectory);
+            }
+
+            else if (cmd.startsWith("cd ")) {
+                String target = cmd.substring(3).trim();
+
+                Path newPath = Paths.get(target);
+
+                if (Files.exists(newPath) && Files.isDirectory(newPath)) {
+                    currentDirectory = newPath.toAbsolutePath().normalize();
+                } else {
+                    System.out.println("cd: " + target + ": No such file or directory");
+                }
             }
 
             else {
@@ -83,8 +97,7 @@ public class Main {
 
                 ProcessBuilder pb = new ProcessBuilder(parts);
 
-                // Run from the directory containing the executable
-                pb.directory(executable.getParent().toFile());
+                pb.directory(currentDirectory.toFile());
 
                 Process process = pb.start();
 
