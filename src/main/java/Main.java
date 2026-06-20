@@ -63,6 +63,9 @@ public class Main {
 
             else if (cmd.startsWith("cd ")) {
                 String target = cmd.substring(3).trim();
+                if (target.equals("~")) {
+                    target = System.getenv("HOME");
+                }
 
                 Path newPath;
 
