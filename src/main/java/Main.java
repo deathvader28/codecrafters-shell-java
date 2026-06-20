@@ -3,6 +3,16 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Scanner;
 import java.util.Set;
+import org.jline.reader.EndOfFileException;
+import org.jline.reader.UserInterruptException;
+import org.jline.reader.LineReader;
+import org.jline.reader.LineReaderBuilder;
+import org.jline.reader.Candidate;
+import org.jline.reader.Completer;
+import org.jline.reader.ParsedLine;
+import org.jline.reader.EndOfFileException;
+import org.jline.reader.UserInterruptException;
+import java.util.List;
 
 public class Main {
     private static String parseSingleQuotedEcho(String input) {
@@ -111,11 +121,56 @@ public class Main {
 
         Scanner sc = new Scanner(System.in);
 
+        LineReader reader = LineReaderBuilder.builder()
+                .completer(new Completer() {
+                    @Override
+                    public void complete(org.jline.reader.LineReader r, ParsedLine line, List<Candidate> candidates) {
+                        if (line.wordIndex() != 0) {
+                            return;
+                        }
+
+                        String word = line.word();
+
+                        for (String builtin : builtins) {
+                            if (builtin.startsWith(word)) {
+                                candidates.add(new Candidate(builtin));
+                            }
+                        }
+
+                        String pathEnv = System.getenv("PATH");
+                        if (pathEnv != null) {
+                            for (String dir : pathEnv.split(":")) {
+                                try {
+                                    Path p = Paths.get(dir);
+                                    if (!Files.exists(p)) {
+                                        continue;
+                                    }
+
+                                    Files.list(p)
+                                            .filter(Files::isExecutable)
+                                            .map(x -> x.getFileName().toString())
+                                            .filter(name -> name.startsWith(word))
+                                            .distinct()
+                                            .forEach(name -> candidates.add(new Candidate(name)));
+                                } catch (Exception ignored) {
+                                }
+                            }
+                        }
+                    }
+                })
+                .build();
+
         Path currentDirectory = Paths.get(System.getProperty("user.dir"));
 
         while (true) {
-            System.out.print("$ ");
-            String cmd = sc.nextLine();
+            String cmd;
+            try {
+                cmd = reader.readLine("$ ");
+            } catch (UserInterruptException e) {
+                continue;
+            } catch (EndOfFileException e) {
+                break;
+            }
 
             String redirectFile = null;
             boolean redirectStdout = false;
