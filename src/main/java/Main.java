@@ -119,14 +119,20 @@ public class Main {
             String redirectFile = null;
             boolean redirectStdout = false;
 
+            String stderrFile = null;
+            boolean redirectStderr = false;
+
             String[] redirectTokens = parseArguments(cmd);
             for (int i = 0; i < redirectTokens.length; i++) {
-                if (redirectTokens[i].equals(">") || redirectTokens[i].equals("1>")) {
-                    if (i + 1 < redirectTokens.length) {
-                        redirectStdout = true;
-                        redirectFile = redirectTokens[i + 1];
-                    }
-                    break;
+                if ((redirectTokens[i].equals(">") || redirectTokens[i].equals("1>"))
+                        && i + 1 < redirectTokens.length) {
+                    redirectStdout = true;
+                    redirectFile = redirectTokens[i + 1];
+                }
+
+                if (redirectTokens[i].equals("2>") && i + 1 < redirectTokens.length) {
+                    redirectStderr = true;
+                    stderrFile = redirectTokens[i + 1];
                 }
             }
 
@@ -150,6 +156,12 @@ public class Main {
                     if (i > 1)
                         out.append(" ");
                     out.append(echoArgs[i]);
+                }
+
+                if (redirectStderr) {
+                    java.nio.file.Files.writeString(
+                            currentDirectory.resolve(stderrFile),
+                            "");
                 }
 
                 if (redirectStdout) {
@@ -220,7 +232,7 @@ public class Main {
                 int commandLength = parsed.length;
 
                 for (int i = 0; i < parsed.length; i++) {
-                    if (parsed[i].equals(">") || parsed[i].equals("1>")) {
+                    if (parsed[i].equals(">") || parsed[i].equals("1>") || parsed[i].equals("2>")) {
                         commandLength = i;
                         break;
                     }
@@ -251,7 +263,12 @@ public class Main {
                 if (redirectStdout) {
                     pb.redirectOutput(currentDirectory.resolve(redirectFile).toFile());
                 }
-                pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+
+                if (redirectStderr) {
+                    pb.redirectError(currentDirectory.resolve(stderrFile).toFile());
+                } else {
+                    pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+                }
 
                 pb.directory(currentDirectory.toFile());
 
