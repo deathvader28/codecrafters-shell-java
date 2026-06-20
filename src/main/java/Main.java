@@ -145,7 +145,7 @@ public class Main {
 
                 int echoEnd = echoArgs.length;
                 for (int i = 1; i < echoArgs.length; i++) {
-                    if (echoArgs[i].equals(">") || echoArgs[i].equals("1>")) {
+                    if (echoArgs[i].equals(">") || echoArgs[i].equals("1>") || echoArgs[i].equals("2>")) {
                         echoEnd = i;
                         break;
                     }
