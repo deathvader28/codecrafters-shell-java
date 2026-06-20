@@ -122,6 +122,7 @@ public class Main {
 
             String stderrFile = null;
             boolean redirectStderr = false;
+            boolean appendStderr = false;
 
             String[] redirectTokens = parseArguments(cmd);
             for (int i = 0; i < redirectTokens.length; i++) {
@@ -139,9 +140,15 @@ public class Main {
                     redirectFile = redirectTokens[i + 1];
                 }
 
-                if ((redirectTokens[i].equals("2>") || redirectTokens[i].equals("2>>"))
-                        && i + 1 < redirectTokens.length) {
+                if (redirectTokens[i].equals("2>") && i + 1 < redirectTokens.length) {
                     redirectStderr = true;
+                    appendStderr = false;
+                    stderrFile = redirectTokens[i + 1];
+                }
+
+                if (redirectTokens[i].equals("2>>") && i + 1 < redirectTokens.length) {
+                    redirectStderr = true;
+                    appendStderr = true;
                     stderrFile = redirectTokens[i + 1];
                 }
             }
@@ -172,9 +179,15 @@ public class Main {
                 }
 
                 if (redirectStderr) {
-                    Files.writeString(
-                            currentDirectory.resolve(stderrFile),
-                            "");
+                    if (appendStderr) {
+                        Files.writeString(
+                                currentDirectory.resolve(stderrFile),
+                                "",
+                                java.nio.file.StandardOpenOption.CREATE,
+                                java.nio.file.StandardOpenOption.APPEND);
+                    } else {
+                        Files.writeString(currentDirectory.resolve(stderrFile), "");
+                    }
                     System.out.println(out);
                     continue;
                 }
@@ -295,7 +308,12 @@ public class Main {
                 }
 
                 if (redirectStderr) {
-                    pb.redirectError(currentDirectory.resolve(stderrFile).toFile());
+                    if (appendStderr) {
+                        pb.redirectError(ProcessBuilder.Redirect.appendTo(
+                                currentDirectory.resolve(stderrFile).toFile()));
+                    } else {
+                        pb.redirectError(currentDirectory.resolve(stderrFile).toFile());
+                    }
                 } else {
                     pb.redirectError(ProcessBuilder.Redirect.INHERIT);
                 }
