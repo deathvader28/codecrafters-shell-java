@@ -35,17 +35,23 @@ public class Main {
     private static String[] parseArguments(String command) {
         java.util.List<String> args = new java.util.ArrayList<>();
         StringBuilder current = new StringBuilder();
-        boolean inQuotes = false;
+        boolean inSingleQuotes = false;
+        boolean inDoubleQuotes = false;
 
         for (int i = 0; i < command.length(); i++) {
             char c = command.charAt(i);
 
-            if (c == '\'') {
-                inQuotes = !inQuotes;
+            if (c == '\'' && !inDoubleQuotes) {
+                inSingleQuotes = !inSingleQuotes;
                 continue;
             }
 
-            if (Character.isWhitespace(c) && !inQuotes) {
+            if (c == '"' && !inSingleQuotes) {
+                inDoubleQuotes = !inDoubleQuotes;
+                continue;
+            }
+
+            if (Character.isWhitespace(c) && !inSingleQuotes && !inDoubleQuotes) {
                 if (current.length() > 0) {
                     args.add(current.toString());
                     current.setLength(0);
@@ -84,8 +90,16 @@ public class Main {
             }
 
             else if (cmd.startsWith("echo ")) {
-                String text = cmd.substring(5);
-                System.out.println(parseSingleQuotedEcho(text));
+                String[] echoArgs = parseArguments(cmd);
+
+                StringBuilder out = new StringBuilder();
+                for (int i = 1; i < echoArgs.length; i++) {
+                    if (i > 1)
+                        out.append(" ");
+                    out.append(echoArgs[i]);
+                }
+
+                System.out.println(out);
             }
 
             else if (cmd.startsWith("type ")) {
