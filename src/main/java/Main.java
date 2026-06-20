@@ -251,6 +251,7 @@ public class Main {
                 if (redirectStdout) {
                     pb.redirectOutput(currentDirectory.resolve(redirectFile).toFile());
                 }
+                pb.redirectError(ProcessBuilder.Redirect.INHERIT);
 
                 pb.directory(currentDirectory.toFile());
 
