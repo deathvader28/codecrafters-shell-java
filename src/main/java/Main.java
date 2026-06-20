@@ -116,6 +116,20 @@ public class Main {
             System.out.print("$ ");
             String cmd = sc.nextLine();
 
+            String redirectFile = null;
+            boolean redirectStdout = false;
+
+            String[] redirectTokens = parseArguments(cmd);
+            for (int i = 0; i < redirectTokens.length; i++) {
+                if (redirectTokens[i].equals(">") || redirectTokens[i].equals("1>")) {
+                    if (i + 1 < redirectTokens.length) {
+                        redirectStdout = true;
+                        redirectFile = redirectTokens[i + 1];
+                    }
+                    break;
+                }
+            }
+
             if (cmd.trim().equals("exit") || cmd.trim().equals("exit 0")) {
                 break;
             }
@@ -130,7 +144,13 @@ public class Main {
                     out.append(echoArgs[i]);
                 }
 
-                System.out.println(out);
+                if (redirectStdout) {
+                    java.nio.file.Files.writeString(
+                            currentDirectory.resolve(redirectFile),
+                            out.toString() + System.lineSeparator());
+                } else {
+                    System.out.println(out);
+                }
             }
 
             else if (cmd.startsWith("type ")) {
@@ -188,7 +208,17 @@ public class Main {
             }
 
             else {
-                String[] parts = parseArguments(cmd);
+                String[] parsed = parseArguments(cmd);
+                int commandLength = parsed.length;
+
+                for (int i = 0; i < parsed.length; i++) {
+                    if (parsed[i].equals(">") || parsed[i].equals("1>")) {
+                        commandLength = i;
+                        break;
+                    }
+                }
+
+                String[] parts = java.util.Arrays.copyOfRange(parsed, 0, commandLength);
 
                 String path = System.getenv("PATH");
                 String[] dirs = path.split(":");
@@ -210,6 +240,9 @@ public class Main {
                 }
 
                 ProcessBuilder pb = new ProcessBuilder(parts);
+                if (redirectStdout) {
+                    pb.redirectOutput(currentDirectory.resolve(redirectFile).toFile());
+                }
 
                 pb.directory(currentDirectory.toFile());
 
