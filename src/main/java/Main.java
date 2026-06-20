@@ -32,6 +32,36 @@ public class Main {
         return result.toString().trim();
     }
 
+    private static String[] parseArguments(String command) {
+        java.util.List<String> args = new java.util.ArrayList<>();
+        StringBuilder current = new StringBuilder();
+        boolean inQuotes = false;
+
+        for (int i = 0; i < command.length(); i++) {
+            char c = command.charAt(i);
+
+            if (c == '\'') {
+                inQuotes = !inQuotes;
+                continue;
+            }
+
+            if (Character.isWhitespace(c) && !inQuotes) {
+                if (current.length() > 0) {
+                    args.add(current.toString());
+                    current.setLength(0);
+                }
+            } else {
+                current.append(c);
+            }
+        }
+
+        if (current.length() > 0) {
+            args.add(current.toString());
+        }
+
+        return args.toArray(new String[0]);
+    }
+
     public static void main(String[] args) throws Exception {
 
         Set<String> builtins = Set.of(
@@ -113,7 +143,7 @@ public class Main {
             }
 
             else {
-                String[] parts = cmd.split(" ");
+                String[] parts = parseArguments(cmd);
 
                 String path = System.getenv("PATH");
                 String[] dirs = path.split(":");
