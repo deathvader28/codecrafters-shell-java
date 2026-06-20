@@ -145,7 +145,10 @@ public class Main {
 
                 int echoEnd = echoArgs.length;
                 for (int i = 1; i < echoArgs.length; i++) {
-                    if (echoArgs[i].equals(">") || echoArgs[i].equals("1>") || echoArgs[i].equals("2>")) {
+                    String token = echoArgs[i];
+
+                    if (token.equals(">") || token.equals("1>") || token.equals("2>")
+                            || token.equals(">>") || token.equals("1>>") || token.equals("2>>")) {
                         echoEnd = i;
                         break;
                     }
@@ -159,9 +162,11 @@ public class Main {
                 }
 
                 if (redirectStderr) {
-                    java.nio.file.Files.writeString(
+                    Files.writeString(
                             currentDirectory.resolve(stderrFile),
                             "");
+                    System.out.println(out);
+                    continue;
                 }
 
                 if (redirectStdout) {
