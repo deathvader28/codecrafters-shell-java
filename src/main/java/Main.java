@@ -48,7 +48,26 @@ public class Main {
                 continue;
             }
 
-            if (c == '\\' && !inSingleQuotes && !inDoubleQuotes) {
+            if (c == '\\') {
+                if (inSingleQuotes) {
+                    current.append(c);
+                    continue;
+                }
+
+                if (inDoubleQuotes) {
+                    if (i + 1 < command.length()) {
+                        char next = command.charAt(i + 1);
+                        if (next == '"' || next == '\\') {
+                            current.append(next);
+                            i++;
+                            continue;
+                        }
+                    }
+
+                    current.append('\\');
+                    continue;
+                }
+
                 escaping = true;
                 continue;
             }
