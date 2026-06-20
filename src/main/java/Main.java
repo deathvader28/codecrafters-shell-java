@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 public class Main {
 
@@ -468,6 +469,12 @@ public class Main {
 
         for (int i = 0; i < size; i++) {
             JobInfo job = backgroundJobs.get(i);
+
+            try {
+                job.process.waitFor(50, TimeUnit.MILLISECONDS);
+            } catch (InterruptedException ignored) {
+            }
+
             boolean isAlive = job.process.isAlive();
 
             char marker = ' ';
