@@ -8,6 +8,7 @@ public class Main {
     private static String parseSingleQuotedEcho(String input) {
         StringBuilder result = new StringBuilder();
         boolean inQuotes = false;
+        boolean previousWasSpace = false;
 
         for (int i = 0; i < input.length(); i++) {
             char c = input.charAt(i);
@@ -17,10 +18,18 @@ public class Main {
                 continue;
             }
 
-            result.append(c);
+            if (!inQuotes && Character.isWhitespace(c)) {
+                if (!previousWasSpace) {
+                    result.append(' ');
+                    previousWasSpace = true;
+                }
+            } else {
+                result.append(c);
+                previousWasSpace = false;
+            }
         }
 
-        return result.toString();
+        return result.toString().trim();
     }
 
     public static void main(String[] args) throws Exception {
