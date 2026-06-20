@@ -106,7 +106,8 @@ public class Main {
                 "exit",
                 "type",
                 "pwd",
-                "cd");
+                "cd",
+                "jobs");
 
         Scanner sc = new Scanner(System.in);
 
@@ -238,6 +239,10 @@ public class Main {
 
             else if (cmd.equals("pwd")) {
                 System.out.println(currentDirectory);
+            }
+
+            else if (cmd.equals("jobs")) {
+                continue;
             }
 
             else if (cmd.startsWith("cd ")) {
