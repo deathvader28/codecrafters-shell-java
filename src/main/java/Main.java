@@ -67,7 +67,8 @@ public class Main {
                 if (inDoubleQuotes) {
                     if (i + 1 < command.length()) {
                         char next = command.charAt(i + 1);
-                        if (next == '"' || next == '\\') {
+
+                        if (next == '"' || next == '\\' || next == '$' || next == '`') {
                             current.append(next);
                             i++;
                             continue;
