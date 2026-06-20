@@ -5,6 +5,24 @@ import java.util.Scanner;
 import java.util.Set;
 
 public class Main {
+    private static String parseSingleQuotedEcho(String input) {
+        StringBuilder result = new StringBuilder();
+        boolean inQuotes = false;
+
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i);
+
+            if (c == '\'') {
+                inQuotes = !inQuotes;
+                continue;
+            }
+
+            result.append(c);
+        }
+
+        return result.toString();
+    }
+
     public static void main(String[] args) throws Exception {
 
         Set<String> builtins = Set.of(
@@ -27,7 +45,8 @@ public class Main {
             }
 
             else if (cmd.startsWith("echo ")) {
-                System.out.println(cmd.substring(5));
+                String text = cmd.substring(5);
+                System.out.println(parseSingleQuotedEcho(text));
             }
 
             else if (cmd.startsWith("type ")) {
