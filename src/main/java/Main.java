@@ -118,16 +118,24 @@ public class Main {
 
             String redirectFile = null;
             boolean redirectStdout = false;
+            boolean appendStdout = false;
 
             String stderrFile = null;
             boolean redirectStderr = false;
 
             String[] redirectTokens = parseArguments(cmd);
             for (int i = 0; i < redirectTokens.length; i++) {
-                if ((redirectTokens[i].equals(">") || redirectTokens[i].equals("1>")
-                        || redirectTokens[i].equals(">>") || redirectTokens[i].equals("1>>"))
+                if ((redirectTokens[i].equals(">") || redirectTokens[i].equals("1>"))
                         && i + 1 < redirectTokens.length) {
                     redirectStdout = true;
+                    appendStdout = false;
+                    redirectFile = redirectTokens[i + 1];
+                }
+
+                if ((redirectTokens[i].equals(">>") || redirectTokens[i].equals("1>>"))
+                        && i + 1 < redirectTokens.length) {
+                    redirectStdout = true;
+                    appendStdout = true;
                     redirectFile = redirectTokens[i + 1];
                 }
 
@@ -172,9 +180,17 @@ public class Main {
                 }
 
                 if (redirectStdout) {
-                    java.nio.file.Files.writeString(
-                            currentDirectory.resolve(redirectFile),
-                            out.toString() + System.lineSeparator());
+                    if (appendStdout) {
+                        java.nio.file.Files.writeString(
+                                currentDirectory.resolve(redirectFile),
+                                out.toString() + System.lineSeparator(),
+                                java.nio.file.StandardOpenOption.CREATE,
+                                java.nio.file.StandardOpenOption.APPEND);
+                    } else {
+                        java.nio.file.Files.writeString(
+                                currentDirectory.resolve(redirectFile),
+                                out.toString() + System.lineSeparator());
+                    }
                 } else {
                     System.out.println(out);
                 }
@@ -270,7 +286,12 @@ public class Main {
 
                 ProcessBuilder pb = new ProcessBuilder(parts);
                 if (redirectStdout) {
-                    pb.redirectOutput(currentDirectory.resolve(redirectFile).toFile());
+                    if (appendStdout) {
+                        pb.redirectOutput(ProcessBuilder.Redirect.appendTo(
+                                currentDirectory.resolve(redirectFile).toFile()));
+                    } else {
+                        pb.redirectOutput(currentDirectory.resolve(redirectFile).toFile());
+                    }
                 }
 
                 if (redirectStderr) {
