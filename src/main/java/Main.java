@@ -124,13 +124,15 @@ public class Main {
 
             String[] redirectTokens = parseArguments(cmd);
             for (int i = 0; i < redirectTokens.length; i++) {
-                if ((redirectTokens[i].equals(">") || redirectTokens[i].equals("1>"))
+                if ((redirectTokens[i].equals(">") || redirectTokens[i].equals("1>")
+                        || redirectTokens[i].equals(">>") || redirectTokens[i].equals("1>>"))
                         && i + 1 < redirectTokens.length) {
                     redirectStdout = true;
                     redirectFile = redirectTokens[i + 1];
                 }
 
-                if (redirectTokens[i].equals("2>") && i + 1 < redirectTokens.length) {
+                if ((redirectTokens[i].equals("2>") || redirectTokens[i].equals("2>>"))
+                        && i + 1 < redirectTokens.length) {
                     redirectStderr = true;
                     stderrFile = redirectTokens[i + 1];
                 }
@@ -237,7 +239,9 @@ public class Main {
                 int commandLength = parsed.length;
 
                 for (int i = 0; i < parsed.length; i++) {
-                    if (parsed[i].equals(">") || parsed[i].equals("1>") || parsed[i].equals("2>")) {
+                    String token = parsed[i];
+                    if (token.equals(">") || token.equals("1>") || token.equals("2>")
+                            || token.equals(">>") || token.equals("1>>") || token.equals("2>>")) {
                         commandLength = i;
                         break;
                     }
